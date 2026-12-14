@@ -1,5 +1,7 @@
 # DBX PDM Reader
 
+本项目采用 [Apache License 2.0](LICENSE)。
+
 适用于 DBX Host API v1 的纯前端工作台插件，无需数据库连接。通过 DBX 插件中心的本地安装入口选择 `.dbxp` 包，启用后从插件快捷入口打开 PDM Reader。自行构建的包未签名，需要宿主允许安装未签名插件。
 
 ## 插件开发与打包
