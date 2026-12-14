@@ -1,0 +1,17 @@
+{
+  "$schema": "https://raw.githubusercontent.com/t8y2/dbx/main/plugins/manifest.schema.json",
+  "manifest_version": 1,
+  "id": "io.github.billguocs.pdm-reader",
+  "name": "PDM Reader",
+  "version": "0.1.0",
+  "publisher": "billguocs",
+  "description": "浏览 PowerDesigner PDM、PDB 模型，查看 ER 图、字段和快照差异。",
+  "source": "https://github.com/billguocs/dbx-pdm-reader",
+  "icon": "assets/plugin.svg",
+  "engines": { "host_api": "1" },
+  "permissions": ["host.storage"],
+  "entrypoints": { "ui": { "root": "ui", "entry": "ui/index.html" } },
+  "contributions": [
+    { "type": "workbench", "id": "io.github.billguocs.pdm-reader.main", "label": "PDM Reader", "icon": "assets/plugin.svg" }
+  ]
+}
