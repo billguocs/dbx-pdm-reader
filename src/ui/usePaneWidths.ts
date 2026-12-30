@@ -1,3 +1,4 @@
+import { t } from '../i18n.ts'
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type CSSProperties } from 'react'
 
 type Side = 'left' | 'right'
@@ -8,8 +9,8 @@ const dividerWidth = 8
 const minDiagramWidth = 300
 const minimum: Widths = { left: 150, right: 190 }
 const controls = {
-  left: { name: '调整模型浏览器宽度', id: 'model-explorer' },
-  right: { name: '调整对象详情宽度', id: 'object-inspector' },
+  left: { name: t('调整模型浏览器宽度'), id: 'model-explorer' },
+  right: { name: t('调整对象详情宽度'), id: 'object-inspector' },
 }
 
 function validWidth(value: number | undefined) {
@@ -93,8 +94,8 @@ export function usePaneWidths() {
       'aria-valuemin': minimum[side],
       'aria-valuemax': max,
       'aria-valuenow': widths[side],
-      'aria-valuetext': `${widths[side]} 像素`,
-      title: `${name} · 拖动或按方向键，双击恢复默认`,
+      'aria-valuetext': `${widths[side]} ${t('像素')}`,
+      title: `${name} ${t('· 拖动或按方向键，双击恢复默认')}`,
       onPointerDown(event) {
         if (event.button !== 0 || drag.current) return
         event.preventDefault()

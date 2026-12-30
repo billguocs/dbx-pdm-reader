@@ -1,3 +1,4 @@
+import { inferReferences } from './infer.ts'
 import type {
   Change, Column, Commands, Detail, GraphReference, GraphTable, Model, Reference,
   ReferenceDetail, Scope, Table, TableDetail, TableItem, View,
@@ -78,7 +79,7 @@ function tableChanged(before: Table, after: Table, pairs: Pair<Column>[]) {
   return keySignature(before, true) !== keySignature(after, false)
 }
 
-export function createExplorer(target: Model, baseline?: Model) {
+export function createExplorer(target: Model, baseline?: Model, infer = false) {
   const comparing = Boolean(baseline)
   const tableItems = new Map<string, TableItem>()
   const tableEntries = new Map<string, Entry<Table>>()
@@ -135,12 +136,15 @@ export function createExplorer(target: Model, baseline?: Model) {
   const relationPairs = baseline
     ? matchObjects([...baseline.references.values()], [...target.references.values()], relationCode)
     : [...target.references.values()].map((after): Pair<Reference> => ({ after }))
+  if (infer && !baseline) {
+    for (const after of inferReferences(target)) relationPairs.push({ after })
+  }
   const relationEntries = new Map<string, Entry<Reference>>()
   const adjacency = new Map<string, GraphReference[]>()
   const targetForeign = new Set<string>()
   const baselineForeign = new Set<string>()
   function collectForeign(ref: Reference | undefined, columns: Set<string>) {
-    if (!ref?.child || !ref.parent) return
+    if (ref?.inference || !ref?.child || !ref.parent) return
     for (const join of ref.joins) if (join.child) columns.add(join.child)
   }
   function referenceSignature(ref: Reference, previous: boolean) {
@@ -160,7 +164,7 @@ export function createExplorer(target: Model, baseline?: Model) {
     const parent = endpoint(ref.parent, !entry.after)
     if (!child || !parent) continue
     const edge = { id: entry.id, source: child, target: parent, code: ref.code, cardinality: ref.cardinality,
-      incomplete: ref.incomplete, change: entry.change }
+      inferred: Boolean(ref.inference), incomplete: ref.incomplete, change: entry.change }
     for (const id of new Set([child, parent])) {
       const neighbors = adjacency.get(id) ?? []
       neighbors.push(edge)
@@ -248,8 +252,8 @@ export function createExplorer(target: Model, baseline?: Model) {
     }
     return {
       packages, items: filtered.slice(0, listLimit).map(([item]) => item), totalItems: filtered.length,
-      tables: [...visible].map(toGraphTable), edges: [...edges.values()].slice(0, 600), graphTotal: ids.length,
-      edgeTotal: edges.size, diff: comparing ? diff : undefined,
+      tables: [...visible].map(toGraphTable), edges: [...edges.values()], graphTotal: ids.length,
+      diff: comparing ? diff : undefined,
     }
   }
 
@@ -269,7 +273,7 @@ export function createExplorer(target: Model, baseline?: Model) {
       references: (adjacency.get(entry.id) ?? []).map((edge) => {
         const upstream = edge.source === entry.id
         const other = tableItems.get(upstream ? edge.target : edge.source)!
-        return { id: edge.id, code: edge.code, other: other.name,
+        return { id: edge.id, code: edge.code, other: other.name, inferred: edge.inferred,
           direction: edge.source === edge.target ? '自引用' : upstream ? '上游' : '下游', change: edge.change }
       }),
     }

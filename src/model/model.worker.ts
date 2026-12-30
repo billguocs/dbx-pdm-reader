@@ -1,4 +1,5 @@
 import { createExplorer } from './explore.ts'
+import { packModels, unpackModels } from './snapshot.ts'
 import { parseFile } from './parse.ts'
 import type { Commands, Model, ViewSource, WorkerRequest } from './types.ts'
 
@@ -15,13 +16,26 @@ function requireModel(id: string) {
 function getExplorer(source: ViewSource) {
   const key = JSON.stringify(source)
   if (current?.key === key) return current.explorer
-  const explorer = 'model' in source ? createExplorer(requireModel(source.model))
+  const explorer = 'model' in source ? createExplorer(requireModel(source.model), undefined, source.infer)
     : createExplorer(requireModel(source.target), requireModel(source.baseline))
   current = { key, explorer }
   return explorer
 }
 
 const commands: { [K in keyof Commands]: (input: Commands[K]['input'], id: number) => Commands[K]['output'] | Promise<Commands[K]['output']> } = {
+  snapshot({ ids }) { return packModels(ids.map(requireModel)) },
+  async restore({ chunks, ids }) {
+    const restored = await unpackModels(chunks)
+    if (restored.length !== ids.length || restored.some((model, i) => model.summary.id !== ids[i])) {
+      throw new Error('Session model mismatch')
+    }
+    for (const model of restored) models.set(model.summary.id, model)
+    return restored.map(model => model.summary)
+  },
+  database(model) {
+    models.set(model.summary.id, model)
+    return model.summary
+  },
   async import({ file, id }, job) {
     const cancel = new AbortController()
     active.set(job, cancel)

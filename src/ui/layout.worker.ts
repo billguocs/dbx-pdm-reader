@@ -7,7 +7,8 @@ self.onmessage = async ({ data }: MessageEvent<{ tables: GraphTable[]; edges: Gr
   const { tables, edges } = data
   const connected = new Set(edges.filter((edge) => edge.source !== edge.target).flatMap((edge) => [edge.source, edge.target]))
   const linked = tables.filter((table) => connected.has(table.id))
-  if (!linked.length) {
+  // Bound layered layout work when expanding large, densely linked schemas.
+  if (!linked.length || linked.length > 500 || edges.length > 2000) {
     self.postMessage(grid(tables))
     return
   }

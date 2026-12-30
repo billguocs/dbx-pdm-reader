@@ -37,6 +37,7 @@ export interface Join {
 }
 
 export interface Reference {
+  inference?: string
   id: string
   oid?: string
   name: string
@@ -57,7 +58,7 @@ export interface Summary {
   id: string
   filename: string
   name: string
-  kind: 'PDM' | 'PDB'
+  kind: 'PDM' | 'PDB' | 'DB'
   guid?: string
   version?: string
   target?: string
@@ -93,6 +94,7 @@ export interface GraphTable extends TableItem {
 }
 
 export interface GraphReference {
+  inferred?: boolean
   id: string
   source: string
   target: string
@@ -116,7 +118,7 @@ export interface View {
   tables: GraphTable[]
   edges: GraphReference[]
   graphTotal: number
-  edgeTotal: number
+
   diff?: { tables: Record<Change, number>; references: Record<Change, number>; assumedMatches: number }
 }
 
@@ -127,7 +129,7 @@ export interface TableDetail {
   change: Change
   match?: 'oid' | 'code'
   columns: { column: Column; before?: Column; change: Change; primary: boolean; foreign: boolean }[]
-  references: { id: string; code: string; other: string; direction: '上游' | '下游' | '自引用'; change: Change }[]
+  references: { id: string; code: string; other: string; inferred?: boolean; direction: '上游' | '下游' | '自引用'; change: Change }[]
 }
 
 export interface ReferenceDetail {
@@ -143,9 +145,12 @@ export interface ReferenceDetail {
 
 export type Detail = TableDetail | ReferenceDetail
 
-export type ViewSource = { model: string } | { baseline: string; target: string }
+export type ViewSource = { model: string; infer?: boolean } | { baseline: string; target: string }
 
 export interface Commands {
+  snapshot: { input: { ids: string[] }; output: string[] }
+  restore: { input: { chunks: string[]; ids: string[] }; output: Summary[] }
+  database: { input: Model; output: Summary }
   import: { input: { file: File; id: string }; output: Summary }
   view: { input: { source: ViewSource; scope: Scope; query: string; listLimit: number; graphLimit: number }; output: View }
   detail: { input: { source: ViewSource; id: string; kind: Detail['kind'] }; output: Detail | null }

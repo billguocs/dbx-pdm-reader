@@ -13,11 +13,16 @@ interface FileTransfer {
 
 declare global {
   interface Window {
-    dbxPlugin?: {
+    dbxPlugin?: import('./model/database.ts').DatabaseHost & {
       ready: Promise<unknown>
-      capabilities?: { storage?: boolean; fileTransfer?: { pick: boolean; read: boolean } }
+      context?: { workbenchId?: string }
+      workbench?: { onClose?(listener: () => Promise<void>): () => void }
+      locale?: string
+      theme?: { appearance?: 'light' | 'dark' }
+      capabilities?: { dataApi?: boolean; storage?: boolean; fileTransfer?: { pick: boolean; read: boolean } }
       fileTransfer: FileTransfer
       storage: {
+        delete(key: string): Promise<void>
         get(key: string): Promise<unknown>
         set(key: string, value: unknown): Promise<void>
       }
