@@ -3,6 +3,26 @@ import { test } from 'node:test'
 import { exampleXml } from '../src/model/example.ts'
 import { createExplorer } from '../src/model/explore.ts'
 import { parseFile } from '../src/model/parse.ts'
+import { tableDDL, tableMarkdown } from '../src/model/formatTable.ts'
+
+test('table exports preserve descriptions, defaults and composite key order', () => {
+  const table = {
+    id: 't', packageId: '', packagePath: '', qualifiedCode: '', owner: 'app', code: 'order_items', name: '订单项',
+    columns: [
+      { id: 'a', code: 'item"id', name: '商品', type: 'INT', mandatory: true, comment: 'A|B\nC' },
+      { id: 'b', code: 'qty', name: '数量', type: 'INT', mandatory: false, defaultValue: '0' },
+    ],
+    keys: [{ code: 'pk', primary: true, columns: ['b', 'a'] }],
+  }
+  assert.equal(tableDDL(table), `CREATE TABLE "app"."order_items" ( -- 订单项
+  "item""id" INT NOT NULL, -- 商品 — A|B C
+  "qty" INT DEFAULT 0, -- 数量
+  CONSTRAINT "pk" PRIMARY KEY ("qty", "item""id")
+);`)
+  const markdown = tableMarkdown(table)
+  assert.ok(markdown.includes('| item"id | 商品 | INT | ✓ |  | A\\|B<br>C |'))
+  assert.ok(markdown.includes('pk (qty, item"id)'))
+})
 
 const scope = { packageId: '', focus: null, depth: 1, changedOnly: false }
 const viewOptions = { scope, query: '', listLimit: 100, graphLimit: 60 }

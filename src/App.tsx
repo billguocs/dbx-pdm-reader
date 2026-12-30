@@ -1,6 +1,6 @@
 import { t, locale } from './i18n.ts'
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react'
-import { ArrowDownUp, ArrowLeft, ArrowRight, ChevronDown, ChevronRight, CircleAlert, Database,
+import { ArrowDownUp, ArrowLeft, ArrowRight, ChevronRight, CircleAlert, Database,
   FileText, FolderOpen, GitCompareArrows, GitFork, Layers3, Network, Search, ShieldCheck, Table2, Upload, Settings, X } from 'lucide-react'
 import { saveSession, saveView, type Session, type ViewState } from './session.ts'
 import { version } from '../manifest.json'
@@ -261,7 +261,7 @@ function Workspace({ restored, source: originalSource, summary, baseline, onComp
           <label className="select-field"><FolderOpen size={15} /><select aria-label={t('按包筛选')} value={scope.packageId} onChange={(event) => setPackage(event.target.value)}>
             <option value="">{t('全部模型包')}</option>
             {view?.packages.map((pkg) => <option key={pkg.id} value={pkg.id}>{pkg.name} ({pkg.count})</option>)}
-          </select><ChevronDown size={14} /></label>
+          </select></label>
           {baseline && <label className="check-field">
             <input type="checkbox" checked={scope.changedOnly} onChange={(event) => {
               setScope({ ...scope, focus: null, changedOnly: event.target.checked })
@@ -500,7 +500,7 @@ export default function App({ initial, restoreFailed }: { initial?: Session; res
           setActive(event.target.value); setCompare(null)
         }}>
           {models.map((model) => <option value={model.id} key={model.id}>{model.filename}</option>)}
-        </select><ChevronDown size={14} />
+        </select>
         {!compare && <button className="icon-button" aria-label={t('关闭当前模型')} title={t('关闭当前模型')} onClick={closeActive}><X size={15} /></button>}
       </div>}
       <div className="top-actions">

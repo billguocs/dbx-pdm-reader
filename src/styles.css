@@ -58,9 +58,37 @@ small { font-size: 11px; }
 .text-button { padding: 0; border: 0; font-weight: 600; color: var(--blue-dark); background: transparent; display: inline-flex; align-items: center; gap: 6px; }
 .text-button:hover:not(:disabled) { text-decoration: underline; }
 .file-input { display: none; }
-.active-file { display: flex; align-items: center; gap: 8px; color: var(--muted); background: var(--subtle); border: 1px solid var(--border); padding: 3px 7px 3px 10px; border-radius: 8px; min-width: 0; max-width: min(40vw, 500px); }
-.active-file select, .select-field select { appearance: none; min-width: 0; flex: 1; border: 0; background: transparent; text-overflow: ellipsis; font-size: 13px; padding-block: 4px; cursor: pointer; }
-.active-file option, .select-field option { background: var(--panel); color: var(--ink); }
+.active-file { display: flex; align-items: center; gap: 4px; min-width: 0; max-width: min(40vw, 500px); }
+.active-file, .select-field, .copy-trigger { position: relative; display: flex; align-items: center; }
+.active-file > svg, .select-field > svg, .copy-trigger > svg { position: absolute; left: 10px; pointer-events: none; color: var(--muted); }
+.active-file select, .select-field select { min-width: 0; flex: 1; min-height: 34px; border: 1px solid var(--border); border-radius: 7px; background: var(--subtle); padding: 4px 10px 4px 32px; font-size: 13px; }
+select { cursor: pointer; text-overflow: ellipsis; }
+select:disabled { cursor: default; opacity: .6; }
+select option { color: var(--ink); background: var(--panel); }
+@supports (appearance: base-select) {
+  select, select::picker(select) { appearance: base-select; }
+  select { display: inline-flex; align-items: center; }
+  select::picker-icon {
+    content: ''; flex: none; width: 14px; height: 14px; margin: 0 0 0 auto;
+    background: var(--muted);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 5l4 4 4-4' fill='none' stroke='black' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  select:open::picker-icon { transform: rotate(180deg); }
+  select:enabled:is(:hover,:open) { border-color: var(--blue); }
+  select:open { box-shadow: 0 0 0 3px var(--blue-soft); }
+  select::picker(select) {
+    box-sizing: border-box; width: anchor-size(width); min-width: 0; max-height: min(320px, 45vh);
+    margin-block: 5px; padding: 4px; border: 1px solid var(--border); border-radius: 9px;
+    background: var(--panel); box-shadow: 0 6px 20px #17294a24, 0 2px 4px #17294a0d;
+    scrollbar-width: thin; overscroll-behavior: contain;
+  }
+  select option { min-height: 30px; padding: 6px 7px; gap: 4px; border-radius: 5px; font-weight: 400; white-space: normal; overflow-wrap: anywhere; }
+  select option::checkmark { order: 1; margin-left: auto; color: var(--blue); }
+  select option:checked { color: var(--blue-dark); background: var(--blue-soft); font-weight: 600; }
+  select option:enabled:is(:hover,:focus-visible) { background: color-mix(in srgb, var(--blue) 16%, var(--panel)); }
+  select option:focus-visible { outline: 1px solid var(--blue); outline-offset: -1px; }
+  select option:disabled { color: var(--muted); }
+}
 
 .welcome, .canvas { background-color: var(--page); }
 .welcome { display: grid; flex: 1; min-height: 0; padding: 32px 22px; place-items: center; overflow: auto; background-image: radial-gradient(var(--border) 1px, transparent 1px); background-size: 22px 22px; }
@@ -114,7 +142,8 @@ small { font-size: 11px; }
 .file-badge { padding: 4px 6px; font: 700 11px var(--font-mono, "Cascadia Mono", Consolas, monospace); display: inline-block; border-radius: 5px; color: var(--blue); background: var(--blue-soft); }
 .file-badge.pdb { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, var(--panel)); }
 .explorer-filters { padding: 0 12px 9px; display: grid; gap: 7px; }
-.search-field, .select-field { display: flex; min-width: 0; align-items: center; gap: 7px; color: var(--muted); min-height: 34px; border: 1px solid var(--border); border-radius: 7px; padding: 0 8px; background: var(--subtle); }
+.search-field { display: flex; min-width: 0; align-items: center; gap: 7px; color: var(--muted); min-height: 34px; border: 1px solid var(--border); border-radius: 7px; padding: 0 8px; background: var(--subtle); }
+.select-field { min-width: 0; border-radius: 7px; }
 .search-field:focus-within, .select-field:focus-within { border-color: #96a7e8; box-shadow: 0 0 0 2px var(--blue-soft); }
 .search-field input { border: 0; background: transparent; font-size: 12px; min-width: 0; flex: 1; outline: 0; }
 .search-field input:focus-visible, .select-field select:focus-visible { outline: 0; }
@@ -183,10 +212,13 @@ small { font-size: 11px; }
 .inspector-empty > div, .detail-icon { width: 43px; height: 43px; border-radius: 10px; display: grid; place-items: center; color: var(--blue); background: var(--blue-soft); }
 .inspector-empty strong { color: var(--ink); margin-top: 4px; font-size: 13px; }
 .inspector-empty p { max-width: 184px; }
+.copy-trigger select { padding-left: 30px; min-width: 132px; }
+.table-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.table-actions [role=status] { font-size: 12px; color: var(--muted); }
+.table-actions [role=status]:empty { display: none; }
 .detail-heading { padding: 13px 13px 12px; overflow-wrap: anywhere; }
 .detail-overview { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 6px 9px; }
 .detail-overview .detail-icon { width: 34px; height: 34px; }
-.detail-overview .compact-button { grid-column: 2; justify-self: start; }
 .detail-heading h3 { font-size: 16px; margin-bottom: 2px; }
 .detail-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 7px; color: var(--muted); font-size: 11px; }
 .detail-heading > p { color: var(--muted); font-size: 12px; }
@@ -194,7 +226,7 @@ small { font-size: 11px; }
 .inspector-full .detail-heading { padding: 11px 20px 12px; }
 .inspector-full .detail-overview { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; }
 .inspector-full .detail-overview .detail-icon { width: 40px; height: 40px; }
-.inspector-full .detail-overview .compact-button { grid-column: 3; }
+.inspector-full .table-actions { grid-column: 3; }
 .inspector-full .detail-heading h3 { font-size: 20px; }
 .inspector-full .detail-meta { font-size: 12px; }
 .table-notes { margin-top: 8px; color: var(--muted); font-size: 12px; }

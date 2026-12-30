@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 import { ArrowDownLeft, ArrowRight, ArrowUpRight, CircleAlert, Database, GitBranch, Maximize2, Minimize2, Table2, X } from 'lucide-react'
 import type { Change, Detail, ReferenceDetail, TableDetail } from '../model/types.ts'
 import { FieldTable } from './FieldTable.tsx'
+import { Copy } from 'lucide-react'
+import { tableDDL, tableMarkdown } from '../model/formatTable.ts'
 import { changeLabels } from './Graph.tsx'
 
 export function ChangeText({ change }: { change: Change }) {
@@ -51,6 +53,40 @@ function KeyList({ rows, label }: { rows: ReturnType<typeof keyRows>; label: str
   </>
 }
 
+function CopyTable({ table }: { table: TableDetail['table'] }) {
+  const [status, setStatus] = useState('')
+  useEffect(() => {
+    if (!status) return
+    const timer = window.setTimeout(() => setStatus(''), 2500)
+    return () => window.clearTimeout(timer)
+  }, [status])
+
+  async function copy(format: 'DDL' | 'Markdown') {
+    setStatus('')
+    try {
+      await navigator.clipboard.writeText(format === 'DDL' ? tableDDL(table) : tableMarkdown(table))
+      setStatus(t('已复制') + ' ' + format)
+    } catch {
+      setStatus(t('复制失败'))
+    }
+  }
+
+  return <>
+    <label className="copy-trigger">
+      <Copy size={14} />
+      <select className="secondary compact-button" aria-label={t('复制表结构')} value="" onChange={event => {
+        const format = event.target.value
+        if (format === 'DDL' || format === 'Markdown') void copy(format)
+      }}>
+        <option value="" disabled hidden>{t('复制表结构')}</option>
+        <option value="DDL">{t('复制 DDL')}</option>
+        <option value="Markdown">{t('复制 Markdown')}</option>
+      </select>
+    </label>
+    <span role="status">{status}</span>
+  </>
+}
+
 function TablePanel({ detail, compare, fullPage, onReference, onFocus }: {
   detail: TableDetail; compare: boolean; fullPage: boolean; onReference: Props['onReference']; onFocus: Props['onFocus']
 }) {
@@ -71,7 +107,10 @@ function TablePanel({ detail, compare, fullPage, onReference, onFocus }: {
             <ChangeText change={detail.change} />
           </div>
         </div>
-        <button className="secondary compact-button" onClick={() => onFocus(`${detail.change === 'removed' ? 'b' : 't'}:${table.id}`)}>{t('查看上下游')} <ArrowRight size={14} /></button>
+        <div className="table-actions">
+          <button className="secondary compact-button" onClick={() => onFocus(`${detail.change === 'removed' ? 'b' : 't'}:${table.id}`)}>{t('查看上下游')} <ArrowRight size={14} /></button>
+          <CopyTable key={table.id} table={table} />
+        </div>
       </div>
       {detail.match === 'code' && <p className="compact">{t('按限定编码匹配')}</p>}
       {before && (before.name !== table.name || before.code !== table.code || before.packagePath !== table.packagePath)
