@@ -1,4 +1,11 @@
 export const messages: Record<string, [string, string]> = {
+  "复制表结构": ["Copy table structure","複製表結構"],
+  "复制 DDL": ["Copy DDL","複製 DDL"],
+  "复制 Markdown": ["Copy Markdown","複製 Markdown"],
+  "已复制": ["Copied","已複製"],
+  "复制失败": ["Copy failed","複製失敗"],
+  "编码": ["Code","編碼"],
+  "字段名": ["Field name","欄位名"],
   "无法恢复上次打开的模型。": ["Could not restore the previous models.","無法還原上次開啟的模型。"],
   "无法缓存当前模型，重载插件后需重新打开。": ["Model cache unavailable. Reopen models after a reload.","無法快取目前的模型，重新載入後需要重新開啟。"],
   "操作失败。": ["Operation failed.","操作失敗。"],
