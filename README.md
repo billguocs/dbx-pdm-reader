@@ -64,6 +64,19 @@ npm run dbx:dev
 
 参见 [DBX 插件开发指南](https://dbxio.com/cn/docs/plugin-development)。
 
+## 发布新版本
+
+1. 同步更新 `manifest.json`、`package.json` 和 `package-lock.json` 中的版本号。可用 `npm version 0.2.1 --no-git-tag-version` 更新后两个文件，再手动修改 `manifest.json`。将改动合并到 `main`。
+2. 在最新的 `main` 提交上创建并推送对应标签。以 0.2.1 为例：
+
+   ```sh
+   git tag -a v0.2.1 -m "PDM Reader 0.2.1"
+   git push origin v0.2.1
+   ```
+
+3. 在 [Release PDM Reader](https://github.com/billguocs/dbx-pdm-reader/actions/workflows/release.yml) 查看结果。推送 `v主版本.次版本.修订号` 标签会校验版本、运行测试、打包并核对提交、文件大小和 SHA256。通过后自动创建带更新说明的 GitHub Release，上传未签名的 `.dbxp`、`.artifact.json` 和 `release-candidates.json`。手动选择 **Run workflow** 只演练构建和校验，不发布。
+4. DBX Store 合并自动更新注册后，会定期读取 Release 并创建候选更新 PR。商店维护者审核签名并合并后，新版本才会上架。
+
 ## 浏览器独立运行
 
 在浏览器本机查看 PowerDesigner 物理数据模型，生成 ER 图并比较 PDM 与 PDB 快照。文件通过浏览器文件选择器读取，模型数据保存在当前页面的后台线程中。
